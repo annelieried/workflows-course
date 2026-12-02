@@ -5,8 +5,19 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-with open("compare_dependency-BRCA.tsv", newline="") as source:
+from argparse import ArgumentParser
+
+parser = ArgumentParser()
+parser.add_argument("cohort")
+args = parser.parse_args()
+
+with open(
+    f"compare_dependency-{args.cohort}.tsv",
+    newline="",
+) as source:
     rows = list(csv.DictReader(source, delimiter="\t"))
+
+
 cohort = rows[0]["cohort"]
 
 figure, axis = plt.subplots(figsize=(7, 4))
@@ -20,4 +31,4 @@ axis.invert_yaxis()
 axis.set_xlabel(f"{cohort} minus LUAD gene effect (95% credible interval)")
 axis.set_title(f"{cohort} vs LUAD")
 figure.tight_layout()
-figure.savefig("plot_dependency-BRCA.pdf")
+figure.savefig(f"plot_dependency-{args.cohort}.pdf")
