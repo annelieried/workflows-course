@@ -1,0 +1,22 @@
+executor: slurm
+jobs: 2
+
+default-resources:
+  slurm_account: "course8"
+  slurm_partition: "standard"
+  mem_mb: 1000
+  runtime: 5
+
+set-threads:
+  plot_dependency: 1
+
+set-resources:
+  compare_dependency:
+    mem_mb: 4000
+    runtime: 20
+  plot_dependency:
+    mem_mb: 1000
+    runtime: 5
+
+slurm-logdir: logs/slurm
+slurm-keep-successful-logs: true

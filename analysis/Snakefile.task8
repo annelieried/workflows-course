@@ -1,0 +1,35 @@
+workdir: workflow.basedir
+
+COHORTS = ["BRCA", "LUSC"]
+
+rule all:
+    input:
+        expand("compare_dependency-{cohort}.tsv", cohort=COHORTS),
+        expand("plot_dependency-{cohort}.pdf", cohort=COHORTS)
+
+module depmap:
+    snakefile:
+        "../data/Snakefile"
+    prefix:
+        "../data"
+
+use rule * from depmap as data_*
+
+rule compare_dependency:
+    input:
+        models="../data/Model.csv",
+        scores="../data/CRISPRGeneEffect.csv",
+        script="compare_dependency.py"
+    output:
+        "compare_dependency-{cohort}.tsv"
+    shell:
+        "python3 {input.script} --workers {threads} --cohort {wildcards.cohort} KRAS PIK3CA"
+
+rule plot_dependency:
+    input:
+        table="compare_dependency-{cohort}.tsv",
+        script="plot_dependency.py"
+    output:
+        "plot_dependency-{cohort}.pdf"
+    shell:
+        "python3 {input.script} --cohort {wildcards.cohort}"

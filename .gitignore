@@ -9,6 +9,9 @@
 /analysis/plot_dependency-*.pdf
 /analysis/compare-*.log
 /analysis/plot-*.log
+/analysis/logs/
+*.out
+*.err
 
 # Incomplete downloads
 *.part
@@ -25,3 +28,7 @@ __pycache__/
 *.swo
 .DS_Store
 Thumbs.db
+
+#snakemake
+/analysis/.snakemake
+/data/.snakemake

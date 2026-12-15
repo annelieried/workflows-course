@@ -1,0 +1,43 @@
+workdir: workflow.basedir
+
+rule all:
+    input:
+        "Model.csv",
+        "CRISPRGeneEffect.csv"
+
+rule download_model:
+    input:
+        checksums="md5sums.txt"
+    output:
+        "Model.csv"
+    localrule: True #do not submit the download job to the cluster, but run it on the local machine
+    shell:
+        r"""
+        curl --fail --location --retry 3 --output {output} \
+        https://ndownloader.figshare.com/files/51065297
+
+        expected=$(awk '$2 == "Model.csv" {{print $1}}' {input.checksums})
+        test -n "$expected"
+
+        printf '%s  %s\n' "$expected" {output} | md5sum --check -
+
+        """
+
+rule download_scores:
+    input:
+        checksums="md5sums.txt"
+    
+    output:
+        "CRISPRGeneEffect.csv"
+    localrule: True
+    shell:
+        r"""
+        curl --fail --location --retry 3 --output {output} \
+            https://ndownloader.figshare.com/files/51064667
+
+        expected=$(awk '$2 == "CRISPRGeneEffect.csv" {{print $1}}' {input.checksums})
+        test -n "$expected"
+
+        printf '%s  %s\n' "$expected" {output} | md5sum --check -
+        """      
+

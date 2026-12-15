@@ -1,0 +1,58 @@
+workdir: workflow.basedir
+
+rule all:
+    input:
+        "plot_dependency-BRCA.pdf"
+
+module depmap:
+    snakefile:
+        "../data/Snakefile"
+    prefix:
+        "../data"
+
+use rule * from depmap as data_*
+
+rule compare_dependency:
+    input:
+        models="../data/Model.csv",
+        scores="../data/CRISPRGeneEffect.csv",
+        script="compare_dependency.py"
+    output:
+        "compare_dependency-BRCA.tsv"
+    shell:
+        """
+        sbatch --wait \
+            --nodes=1 \
+            --ntasks=1 \
+            --cpus-per-task=1 \
+            --mem=4G \
+            --time=00:20:00 \
+            --export=ALL \
+            --chdir="$PWD" \
+            --job-name=dependency-compare \
+            --output="compare-%j.out" \
+            --error="compare-%j.err" \
+            --wrap="python3 {input.script} --workers 1 --cohort BRCA KRAS PIK3CA"
+        """
+
+rule plot_dependency:
+    input:
+        table="compare_dependency-BRCA.tsv",
+        script="plot_dependency.py"
+    output:
+        "plot_dependency-BRCA.pdf"
+    shell:
+                """
+        sbatch --wait \
+            --nodes=1 \
+            --ntasks=1 \
+            --cpus-per-task=1 \
+            --mem=1G \
+            --time=00:05:00 \
+            --export=ALL \
+            --chdir="$PWD" \
+            --job-name=dependency-plot \
+            --output="plot-%j.out" \
+            --error="plot-%j.err" \
+            --wrap="python3 {input.script} --cohort BRCA"
+        """
